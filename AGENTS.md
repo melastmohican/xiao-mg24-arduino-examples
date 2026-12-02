@@ -42,6 +42,7 @@ radio stack is compiled into the core, not linked from the sketch:
 | `GxEPD2/GDEY042T81/Demo/`, `Adafruit_EPD/XIAO_GDEY042T81/`, `good_display/GDEY042T81/`, `Waveshare_4in2/` | `protocol_stack=none` |
 | `good_display/GDEY029F52/`, `GxEPD2/GDEY029F52/Demo/`, `Adafruit_EPD/XIAO_GDEY029F52/`, `Waveshare_2in9g/` | `protocol_stack=none` |
 | `good_display/GDEY029F51H/`, `epd_diag_jd7966x_rev/` | `protocol_stack=none` |
+| `good_display/GDEM0213B74/`, `good_display/GDEY0213B74/`, `Adafruit_EPD/XIAO_GDEM0213B74/`, `Adafruit_EPD/XIAO_GDEY0213B74/`, `GxEPD2/GDEY0213B74/Demo/`, `Waveshare_2in13_V4/` | `protocol_stack=none` |
 | `GxEPD2/GDEQ0426T82/MacPaint/`, `Adafruit_EPD/XIAO_GDEQ0426T82_MacPaint/`, `good_display/GDEQ0426T82_MacPaint/` | `protocol_stack=none` |
 
 ```sh
@@ -83,7 +84,7 @@ ePaper Driver Board for XIAO v2*. Eleven panels: `GDEM0213B74` (2.13" BW),
 `GDEY0266T90` (2.66" BW 152x296), `GDEY037T03` (3.7" BW), `GDEQ0426T82` (4.26" BW 800x480),
 `GDEH0154Z90` (1.54" 3-color), `GDEY0266Z90` (2.66" 3-color 152x296), `GDEY0213F51` (2.13" 4-color),
 `GDEM0154F51H` (1.54" 4-color 200x200), `GDEM037F51` (3.7" 4-color 240x416),
-`GDEW0215T12` (2.15" BW 208x112), `GDEM0154F61H` (1.54" 4-color 200x200), `GDEY0213F52` (2.13" 4-color 250x122), `GDEY0266T90H` (2.66" BW 360x184), `GDEY042T81` (4.2" BW 400x300), and `GDEY029F52` (2.9" 4-color 296x128).
+`GDEW0215T12` (2.15" BW 208x112), `GDEM0154F61H` (1.54" 4-color 200x200), `GDEY0213F52` (2.13" 4-color 250x122), `GDEY0266T90H` (2.66" BW 360x184), `GDEY042T81` (4.2" BW 400x300), `GDEY029F52` (2.9" 4-color 296x128), and `GDEY0213B74` (2.13" BW 250x122).
 
 ## The GxEPD2 demo template
 
@@ -439,4 +440,36 @@ Hardware and controller specifics:
 | `83 02 01` | Good Display 2.9" GDEY029F52, lot `N2B3F02` (JD79661AA with the top bit set); read on both the ESP32-C3 and the MG24 |
 
 Units seen so far return the datasheet value with the top bit set, so the sketch also compares the low 7 bits. `FF FF FF` or `00 00 00` means the read path did not reach the IC. The sketch waits 8 s at boot (attach the Serial Monitor first) and reprints its summary every 10 s. Other registers the JD79667AA datasheet lets the host read are R9FH (100 reserved MTP bytes), R92H (MTP contents), R81H (VCOM), R43H (temperature) and R51H (power condition). Never send `0x90` (PGM) or `0x91` (APG), which program the MTP.
+
+## The Good Display 2.13" (monochrome) / GDEM0213B74 and GDEY0213B74 sketches
+
+Two Good Display models share one raster: 250x122 (122x250 native, 128x250 RAM), black/white, 24-pin FPC. Both Good Display spec drawings say SSD1680Z8 (the product pages list SSD1680 for the GDEM and SSD1680Z for the GDEY), and both specs give the same outline (29.2 x 59.2 x 1.0 mm). Same Seeed driver board, same six pins (`RST D0`, `CS D1`, `BUSY D2`, `DC D3`, `SCK D8`, `MOSI D10`). Each model has its own set of sketches, because each library has a separate class for each model:
+
+- **GDEM0213B74** (EOL at Good Display). The unit on hand is the Adafruit/DigiKey one (Adafruit 6383, FPC-7528B, no rear sticker).
+- **GDEY0213B74** (current). The unit on hand came from the AliExpress goodisplay Official Store (order 8216560946314183, delivered 2026-12-01): FPC-A002 20.04.08, rear sticker `0213BN-B74-C2`, lot N2BAR01. The sticker and FPC print do not separate the two models; the order record is what settled it.
+
+GDEM0213B74 sketches:
+- `good_display/GDEM0213B74/`: Good Display's vendor sample `AU-GDEM0213B74-FP`, kept as the vendor ships it (one `.ino` plus `Ap_29demo.h`, driver functions inline). Seeed pins, 40 s BUSY timeout, and `SPI.begin()` before `SPI.beginTransaction()` (the vendor had them the other way round), one 4 MHz transaction. Two fast updates (~1.5 s), a 6-tick partial clock, then a clear. Every command, data and loop sequence is the vendor's.
+- `GxEPD2/GDEM0213B74/Demo/`: stock `GxEPD2_213_B74`, standard six-screen suite.
+- `Adafruit_EPD/XIAO_GDEM0213B74/`: stock `ThinkInk_213_Mono_B74` (a typedef of `ThinkInk_213_Mono_BN`, RAM column offset 1). Two full-refresh screens, each with a one-pixel border around the whole panel, so a picture shifted by 8 px would show as a cut-off border.
+
+GDEY0213B74 sketches:
+- `good_display/GDEY0213B74/`: Good Display's vendor sample `AU-GDEY0213B74-2FP-20230712` in its split layout (`Display_EPD_W21*`, `Ap_29demo.h`). Driver code and bitmaps are identical to the vendor package except one `delay(1)` in the 40 s BUSY wait. Demo: clear, full image, fast 1 (~1.5 s) twice, fast 2 (~1 s) twice, 6-tick partial clock, clear. `EPD_USE_180_ROTATION` selects `EPD_HW_Init_180()`. The vendor's two disabled `#if 0` blocks (whole-screen partial update with `gImage_p1`..`p5`, and the 180 demo) are not carried over.
+- `GxEPD2/GDEY0213B74/Demo/`: stock `GxEPD2_213_GDEY0213B74`; the GDEM demo with only the class and names changed.
+- `Adafruit_EPD/XIAO_GDEY0213B74/`: stock `ThinkInk_213_Mono_GDEY0213B74` (RAM column offset 0), same two screens as the GDEM one.
+
+Shared: `Waveshare_2in13_V4/` is Waveshare's `epd2in13_V4` Arduino demo (`waveshareteam/e-Paper`, older `epdif`/`epdpaint` layout, portrait 122x250 frame), run on both units. It differs from the vendor code in three places: pins mapped to the Seeed board with the `PWR_PIN` power gate removed, a 40 s timeout in `WaitUntilIdle()`, and a once-only SPI start. `Epd::Init()` calls `IfInit()` on every FAST, FULL and PART init (the demo calls it six times), and a second `beginTransaction()` would deadlock on the Silicon Labs core, so `epdif.cpp` opens the transaction only on the first call.
+
+How the libraries treat the two models (none of them reads a model or ID from the panel; you choose the class):
+- **GxEPD2**: separate classes with different settings. The GDEY class defaults to the fast full update (`0x1A` temperature step) and assumes a 1,700 ms full refresh against 3,600 ms for the GDEM class. It also sets data-entry mode (`0x11` = `0x01`) explicitly in its init and writes the second RAM plane (`0x26`) differently in image writes.
+- **Adafruit_EPD**: the two classes are identical except `_xram_offset` (1 for GDEM/`_B74`/`_BN`, 0 for GDEY). That one line is all it encodes.
+- **Waveshare**: one `Epd` class, no variants, sends 16 distinct commands and reads only BUSY.
+- **Good Display samples**: the full and fast inits send the same commands for both models. The GDEY sample adds a ~1 s fast mode and a 180-degree init, and places the clock tiles at x=32 where the GDEM sample uses x=16.
+- **Waveshare V3 against V4**: the V3 and V4 specs list the same outline, resolution and IC. The V3 driver loads a software waveform table (`Lut(lut_full_update)`) and a partial table; the V4 driver and Good Display's B74 samples use the built-in waveform. V4 is the match for these panels, apart from data-entry mode `0x03` (Waveshare) against `0x01` (Good Display).
+
+Hardware and controller specifics:
+- **BUSY is active HIGH** (1 = busy, 0 = idle), as on the other SSD1680 panels here.
+- **Pixel packing**: 1 bit per pixel (0 = Black, 1 = White), 8 pixels per byte, 16 bytes per row (128 RAM columns, 122 visible), 250 rows, 4,000 bytes total.
+- **Refresh timing**: full ~3 s, fast ~1.5 s, partial ~0.3 s to 0.4 s (Good Display product pages 375 and 391); the GDEY sample also has a ~1 s fast mode.
+- **Verified on hardware** on 2026-12-01, by eye: the three GDEM sketches and `Waveshare_2in13_V4` on the GDEM unit, and the three GDEY sketches and `Waveshare_2in13_V4` on the GDEY unit. No class was tried on the other model's panel.
 
