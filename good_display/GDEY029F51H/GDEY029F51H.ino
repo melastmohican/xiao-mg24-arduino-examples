@@ -11,13 +11,14 @@
 * The two share most init commands but differ in TRES (0x61) and RAM size
 * (16,128 bytes here vs 9,472 for the F52).
 *
-* STATUS: vendor port, NOT verified on a real GDEY029F51H. It was run once on a
-* unit that was ordered as an F51H but is actually a GDEY029F52 (sticker
-* 029SW-F52-B2, R70H probe 83 02 01 = JD79661). On that unit every BUSY wait runs
-* into the 40 s timeout ("GDEY029F51H BUSY timeout!" on Serial) and nothing is
-* drawn: the F51H init sets TRES to 168x384, which this JD79661 panel does not
-* complete. Use good_display/GDEY029F52/ for that panel, and
-* epd_diag_jd7966x_rev/ to read which controller a unit has.
+* STATUS: verified on hardware (2026-12-05) on a Good Display GDEY029F51H unit
+* (FPC-H016 23.09.26, rear sticker 029SW-F51H-B2, lot N9B8401, R70H probe
+* [85 02 01] = JD79667AA with top bit set). All five refreshes (gImage_1 and
+* the four color fills) complete cleanly in ~16.3 s each with no BUSY timeout.
+* On a mis-shipped GDEY029F52 unit (sticker 029SW-F52-B2, R70H 83 02 01 =
+* JD79661), every BUSY wait runs into the 40 s timeout and nothing is drawn:
+* use good_display/GDEY029F52/ for that panel, and epd_diag_jd7966x_rev/ to
+* identify which controller a unit carries.
 *
 * Board       :   SiliconLabs:silabs:xiao_mg24:protocol_stack=none
 * Panel       :   GDEY029F51H, 168x384, JD79667 controller

@@ -22,6 +22,8 @@
 *   09 01 01  Adafruit, sticker ZJY122250-0213EAH-E5
 *   83 02 01  2.9" GDEY029F52, sticker 029SW-F52-B2 lot N2B3F02 (JD79661AA with the
 *             top bit set; this unit was ordered as GDEY029F51H)
+*   85 02 01  2.9" GDEY029F51H, sticker 029SW-F51H-B2 lot N9B8401, FPC-H016 23.09.26
+*             (JD79667AA with the top bit set; replacement unit)
 * Datasheets (section 8.2.22): JD79661AA 03 02 01, JD79667AA 05 02 01,
 * JD79676AA 09 02 01.
 *
@@ -67,6 +69,7 @@ static const uint8_t REV_JD79676_DATASHEET[3] = {0x09, 0x02, 0x01};
 static const uint8_t REV_GD_F52_LOT_N5B3S02[3] = {0x89, 0x02, 0x01};
 static const uint8_t REV_ADAFRUIT_ZJY122250[3] = {0x09, 0x01, 0x01};
 static const uint8_t REV_GD_029F52_LOT_N2B3F02[3] = {0x83, 0x02, 0x01};
+static const uint8_t REV_GD_029F51H_LOT_N9B8401[3] = {0x85, 0x02, 0x01};
 
 static uint8_t first_rev[3] = {0, 0, 0};
 static bool probe_done = false;
@@ -162,6 +165,7 @@ static void print_header()
   Serial.print(F("seen: Good Display 0213 F52 [")); print_rev(REV_GD_F52_LOT_N5B3S02); Serial.println(F("]"));
   Serial.print(F("seen: Adafruit ZJY122250 [")); print_rev(REV_ADAFRUIT_ZJY122250); Serial.println(F("]"));
   Serial.print(F("seen: Good Display 2.9\" GDEY029F52 [")); print_rev(REV_GD_029F52_LOT_N2B3F02); Serial.println(F("]"));
+  Serial.print(F("seen: Good Display 2.9\" GDEY029F51H [")); print_rev(REV_GD_029F51H_LOT_N9B8401); Serial.println(F("]"));
 }
 
 static void print_result()
@@ -176,6 +180,8 @@ static void print_result()
 
   if (same3(f, REV_GD_029F52_LOT_N2B3F02)) {
     Serial.println(F("matches the Good Display 2.9\" GDEY029F52 unit seen so far (JD79661AA with the top bit set)"));
+  } else if (same3(f, REV_GD_029F51H_LOT_N9B8401)) {
+    Serial.println(F("matches the Good Display 2.9\" GDEY029F51H unit seen so far (JD79667AA with the top bit set)"));
   } else if (same3(f, REV_JD79676_DATASHEET)) {
     Serial.println(F("matches the JD79676AA datasheet (seen on Seeed 5779)"));
   } else if (same3(f, REV_GD_F52_LOT_N5B3S02)) {

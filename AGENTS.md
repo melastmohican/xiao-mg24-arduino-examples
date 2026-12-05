@@ -41,7 +41,7 @@ radio stack is compiled into the core, not linked from the sketch:
 | `good_display/GDEW0102I4FC/`, `GxEPD2/GDEW0102I4FC/Demo/`, `Adafruit_EPD/XIAO_GDEW0102I4FC/` | `protocol_stack=none` |
 | `GxEPD2/GDEY042T81/Demo/`, `Adafruit_EPD/XIAO_GDEY042T81/`, `good_display/GDEY042T81/`, `Waveshare_4in2/` | `protocol_stack=none` |
 | `good_display/GDEY029F52/`, `GxEPD2/GDEY029F52/Demo/`, `Adafruit_EPD/XIAO_GDEY029F52/`, `Waveshare_2in9g/` | `protocol_stack=none` |
-| `good_display/GDEY029F51H/`, `epd_diag_jd7966x_rev/` | `protocol_stack=none` |
+| `good_display/GDEY029F51H/`, `GxEPD2/GDEY029F51H/Demo/`, `Adafruit_EPD/XIAO_GDEY029F51H/`, `Seeed_GFX2/XIAO_GDEY029F51H/`, `epd_diag_jd7966x_rev/` | `protocol_stack=none` |
 | `good_display/GDEM0213B74/`, `good_display/GDEY0213B74/`, `Adafruit_EPD/XIAO_GDEM0213B74/`, `Adafruit_EPD/XIAO_GDEY0213B74/`, `GxEPD2/GDEY0213B74/Demo/`, `Waveshare_2in13_V4/` | `protocol_stack=none` |
 | `GxEPD2/GDEQ0426T82/MacPaint/`, `Adafruit_EPD/XIAO_GDEQ0426T82_MacPaint/`, `good_display/GDEQ0426T82_MacPaint/` | `protocol_stack=none` |
 | `good_display/GDEY075T7/`, `GxEPD2/GDEY075T7/Demo/`, `Adafruit_EPD/XIAO_GDEY075T7/`, `Waveshare_7in5_V2/`, `Seeed_GFX2/XIAO_GDEY075T7/` | `protocol_stack=none` |
@@ -85,7 +85,7 @@ ePaper Driver Board for XIAO v2*. Panels: `GDEM0213B74` (2.13" BW),
 `GDEY0266T90` (2.66" BW 152x296), `GDEY037T03` (3.7" BW), `GDEQ0426T82` (4.26" BW 800x480),
 `GDEH0154Z90` (1.54" 3-color), `GDEY0266Z90` (2.66" 3-color 152x296), `GDEY0213F51` (2.13" 4-color),
 `GDEM0154F51H` (1.54" 4-color 200x200), `GDEM037F51` (3.7" 4-color 240x416),
-`GDEW0215T12` (2.15" BW 208x112), `GDEM0154F61H` (1.54" 4-color 200x200), `GDEY0213F52` (2.13" 4-color 250x122), `GDEY0266T90H` (2.66" BW 360x184), `GDEY042T81` (4.2" BW 400x300), `GDEY029F52` (2.9" 4-color 296x128), `GDEY0213B74` (2.13" BW 250x122), and `GDEY075T7` (7.5" BW 800x480).
+`GDEW0215T12` (2.15" BW 208x112), `GDEM0154F61H` (1.54" 4-color 200x200), `GDEY0213F52` (2.13" 4-color 250x122), `GDEY0266T90H` (2.66" BW 360x184), `GDEY042T81` (4.2" BW 400x300), `GDEY029F52` (2.9" 4-color 296x128), `GDEY029F51H` (2.9" 4-color 168x384), `GDEY0213B74` (2.13" BW 250x122), and `GDEY075T7` (7.5" BW 800x480).
 
 ## The GxEPD2 demo template
 
@@ -425,9 +425,24 @@ Hardware and controller specifics:
 - **Re-init is required before every full update**, as with the other Good Display samples.
 - **Verified on hardware**: all four sketches were flashed and filmed on a real unit (sticker `029SW-F52-B2`, lot `N2B3F02`, R70H `[83, 02, 01]`) on 2026-11-05, mounted with the FPC on the right. The GxEPD2, Adafruit_EPD and Waveshare sketches show upright content in that mounting; the Good Display vendor bitmap is upside down in it (upright with the FPC on the left).
 
-## The Good Display 2.9" (4-color) / GDEY029F51H sketch and the R70H probe
+## The Good Display 2.9" (4-color) / GDEY029F51H sketches and the R70H probe
 
-`good_display/GDEY029F51H/` is Good Display's vendor sample (`AU-GDEY029F51H-20230712`, JD79667, 168x384 portrait, 16,128-byte bitmap) adapted for the XIAO MG24 the same way as `good_display/GDEY029F52/`: Seeed pins, 40 s BUSY timeout, one SPI transaction, fills enabled, halts after the demo. Command, data and delay sequences and the bitmap are identical to the vendor package. It has no fast-update init, because the vendor sample has none. **It has not been verified on a real GDEY029F51H.** The only unit available was shipped as an F51H but is a GDEY029F52, and on it the sketch never draws: every BUSY wait runs to the 40 s timeout (`GDEY029F51H BUSY timeout!` on Serial). The only init difference from the F52 sample is TRES (`0x61`: 168x384 against 128x296) and the data length, so a wrong resolution on a JD79661 panel is the likely cause (not isolated by changing just that value). The F52 init on the same unit started updating immediately.
+The 2.9-inch 4-color high-resolution e-Paper panel: 168x384 native portrait (384x168 landscape), JD79667 controller, 4 native colors (Black, White, Yellow, Red) at 2 bits per pixel (42 bytes/row, 384 rows, 16,128 bytes total). Same Seeed driver board, same six pins (`RST D0`, `CS D1`, `BUSY D2`, `DC D3`, `SCK D8`, `MOSI D10`).
+
+The unit on hand is Good Display's replacement for the 2026-10-22 buy-lcd.com order (where a `GDEY029F52` arrived by mistake), bundled into AliExpress order `8216560946314183` (delivered 2026-12-01): FPC tail `FPC-H016` (date code `23.09.26`, newer than GxEPD2's `FPC-H004 22.03.24`), rear sticker `029SW-F51H-B2`, lot `N9B8401`. The R70H probe reads `[85 02 01]` (JD79667AA datasheet value `05 02 01` with the top bit set).
+
+Four driver paths (Waveshare skipped: `waveshareteam/e-Paper` has no 168x384 2.9" driver, and `2.9inch_e-Paper_G` is 128x296 JD79661 = `GDEY029F52`, already in `Waveshare_2in9g/`):
+
+- `good_display/GDEY029F51H/`: Good Display's vendor sample (`AU-GDEY029F51H-20230712`, JD79667, 168x384 portrait, 16,128-byte bitmap) adapted for the XIAO MG24: Seeed pins, 40 s BUSY timeout, one SPI transaction, fills enabled, halts after the demo. Command, data and delay sequences and the bitmap match the vendor package. It has no fast-update init, because the vendor sample has none. Note that on a mis-shipped `GDEY029F52` (JD79661), every BUSY wait runs to the 40 s timeout because TRES is 168x384.
+- `GxEPD2/GDEY029F51H/Demo/`: Stock `GxEPD2_290c_GDEY029F51H` class with `<GxEPD2_4C.h>`, running the standard 6-screen 4-color suite laid out for the 384x168 landscape canvas (`DEMO_ROTATION 1`). Single 16,128-byte buffer.
+- `Adafruit_EPD/XIAO_GDEY029F51H/`: In-sketch `ThinkInk_290_Quadcolor_GDEY029F51H` panel class subclassing stock `Adafruit_JD79667` with `(168, 384)` and Good Display's init table (`TRES 168x384`: `0x00, 0xA8, 0x01, 0x80`) instead of Adafruit's default 180x384 table (used by the 3.52" ThinkInk AJHE5). Rotation 1 gives 384x168 landscape.
+- `Seeed_GFX2/XIAO_GDEY029F51H/`: [Seeed_GFX2](https://github.com/Seeed-Studio/Seeed_GFX2) (commit `9823dae`) with `Board_XIAO_ePaper_Driver`, stock `Driver_JD79667`, and an in-sketch `Config_GDEY029F51H_BWRY_JD79667` (`width=168, height=384, colorDepth=4, PanelMode::BWRY`). Although `Driver_JD79667`'s fallback init hardcodes 128x296, its primary waveform profile (`kJD79667DefaultFull` in `seeed_ep.inl`) emits `TRES` (`0x61`) dynamically from the config dimensions via `EPaperWaveformToken::Resolution`, so the stock library drives 168x384 with no changes. Uses the factory OTP waveform (`refresh()` completes in ~16.5 s and sleeps the panel).
+
+Hardware and controller specifics:
+- **BUSY is active LOW** on JD79667 (0 = busy, 1 = ready/idle).
+- **Pixel packing**: 2 bits per pixel (00 = Black, 01 = White, 10 = Yellow, 11 = Red), 4 pixels per byte (42 bytes/row, 384 rows, 16,128 bytes total).
+- **Refresh timing**: Datasheet quotes ~16 s full refresh (no partial refresh). Measured on this unit: ~16.3 s per refresh in the Good Display sample, ~15.6 s (`_PowerOn` ~87 ms, `_PowerOff` ~82 ms) in GxEPD2 diagnostics, and ~16.5 s in Seeed_GFX2 (including wake/push/sleep).
+- **Verified on hardware** on 2026-12-05 (built with `SiliconLabs:silabs` 5.0.0): `epd_diag_jd7966x_rev` read `R70H = [85 02 01]`, and all four display sketches (`good_display/GDEY029F51H/`, `Adafruit_EPD/XIAO_GDEY029F51H/`, `GxEPD2/GDEY029F51H/Demo/`, and `Seeed_GFX2/XIAO_GDEY029F51H/`) completed cleanly with no BUSY timeouts.
 
 `epd_diag_jd7966x_rev/` is a diagnostic, not a demo: it reads the `R70H` REVISION register (command `0x70`, then three bytes) of JD7966x panels over a bit-banged 3-wire bus on SCK `D8` and the bidirectional SDA `D10` (same wire as MOSI; `SPI.begin()` is never called). It is a port of `xiao-esp32c3-blinky/examples/epd_diag_jd7966x_rev.rs` (epdsi `Spi3Bus::read_jd7966x_revision`), never powers the panel on or refreshes it, and also knows the JD79667AA value. It tells units apart when a picture cannot:
 
@@ -439,6 +454,7 @@ Hardware and controller specifics:
 | `89 02 01` | Good Display GDEY0213F52, lot `N5B3S02` |
 | `09 01 01` | Adafruit `ZJY122250-0213EAH-E5` |
 | `83 02 01` | Good Display 2.9" GDEY029F52, lot `N2B3F02` (JD79661AA with the top bit set); read on both the ESP32-C3 and the MG24 |
+| `85 02 01` | Good Display 2.9" GDEY029F51H, sticker `029SW-F51H-B2`, lot `N9B8401`, `FPC-H016 23.09.26` (JD79667AA with the top bit set); read on the MG24 |
 
 Units seen so far return the datasheet value with the top bit set, so the sketch also compares the low 7 bits. `FF FF FF` or `00 00 00` means the read path did not reach the IC. The sketch waits 8 s at boot (attach the Serial Monitor first) and reprints its summary every 10 s. Other registers the JD79667AA datasheet lets the host read are R9FH (100 reserved MTP bytes), R92H (MTP contents), R81H (VCOM), R43H (temperature) and R51H (power condition). Never send `0x90` (PGM) or `0x91` (APG), which program the MTP.
 
