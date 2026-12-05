@@ -10,7 +10,7 @@ build system, no tests, and no library sources in-tree.
 
 Repository setup: This directory is a standalone Git repository
 ([xiao-mg24-arduino-examples](https://github.com/melastmohican/xiao-mg24-arduino-examples)).
-Libraries resolve from the local Arduino sketchbook `libraries` folder (GxEPD2 1.6.9, Adafruit GFX).
+Libraries resolve from the local Arduino sketchbook `libraries` folder (GxEPD2 1.6.9, Adafruit GFX; Seeed_GFX2 for `Seeed_GFX2/`).
 Cross-repository references: Only reference other repositories if they exist under the `melastmohican` GitHub account (`gh:melastmohican`). Verify existence with `gh repo view melastmohican/<repo>` before citing or linking.
 
 ## Build / upload
@@ -44,6 +44,7 @@ radio stack is compiled into the core, not linked from the sketch:
 | `good_display/GDEY029F51H/`, `epd_diag_jd7966x_rev/` | `protocol_stack=none` |
 | `good_display/GDEM0213B74/`, `good_display/GDEY0213B74/`, `Adafruit_EPD/XIAO_GDEM0213B74/`, `Adafruit_EPD/XIAO_GDEY0213B74/`, `GxEPD2/GDEY0213B74/Demo/`, `Waveshare_2in13_V4/` | `protocol_stack=none` |
 | `GxEPD2/GDEQ0426T82/MacPaint/`, `Adafruit_EPD/XIAO_GDEQ0426T82_MacPaint/`, `good_display/GDEQ0426T82_MacPaint/` | `protocol_stack=none` |
+| `good_display/GDEY075T7/`, `GxEPD2/GDEY075T7/Demo/`, `Adafruit_EPD/XIAO_GDEY075T7/`, `Waveshare_7in5_V2/`, `Seeed_GFX2/XIAO_GDEY075T7/` | `protocol_stack=none` |
 
 ```sh
 # from repository root
@@ -80,11 +81,11 @@ the `sl_bt_on_event()` callback that the Silabs BLE stack invokes.
 commissioning credentials when re-pairing fails, then re-flash the real sketch.
 
 **GxEPD2 ePaper demos** (`GxEPD2/<PANEL>/Demo/Demo.ino`) target the *Seeed Studio
-ePaper Driver Board for XIAO v2*. Eleven panels: `GDEM0213B74` (2.13" BW),
+ePaper Driver Board for XIAO v2*. Panels: `GDEM0213B74` (2.13" BW),
 `GDEY0266T90` (2.66" BW 152x296), `GDEY037T03` (3.7" BW), `GDEQ0426T82` (4.26" BW 800x480),
 `GDEH0154Z90` (1.54" 3-color), `GDEY0266Z90` (2.66" 3-color 152x296), `GDEY0213F51` (2.13" 4-color),
 `GDEM0154F51H` (1.54" 4-color 200x200), `GDEM037F51` (3.7" 4-color 240x416),
-`GDEW0215T12` (2.15" BW 208x112), `GDEM0154F61H` (1.54" 4-color 200x200), `GDEY0213F52` (2.13" 4-color 250x122), `GDEY0266T90H` (2.66" BW 360x184), `GDEY042T81` (4.2" BW 400x300), `GDEY029F52` (2.9" 4-color 296x128), and `GDEY0213B74` (2.13" BW 250x122).
+`GDEW0215T12` (2.15" BW 208x112), `GDEM0154F61H` (1.54" 4-color 200x200), `GDEY0213F52` (2.13" 4-color 250x122), `GDEY0266T90H` (2.66" BW 360x184), `GDEY042T81` (4.2" BW 400x300), `GDEY029F52` (2.9" 4-color 296x128), `GDEY0213B74` (2.13" BW 250x122), and `GDEY075T7` (7.5" BW 800x480).
 
 ## The GxEPD2 demo template
 
@@ -473,3 +474,26 @@ Hardware and controller specifics:
 - **Refresh timing**: full ~3 s, fast ~1.5 s, partial ~0.3 s to 0.4 s (Good Display product pages 375 and 391); the GDEY sample also has a ~1 s fast mode.
 - **Verified on hardware** on 2026-12-01, by eye: the three GDEM sketches and `Waveshare_2in13_V4` on the GDEM unit, and the three GDEY sketches and `Waveshare_2in13_V4` on the GDEY unit. No class was tried on the other model's panel.
 
+
+## The Good Display 7.5" (monochrome) / GDEY075T7 (HINK-T075A04-A0) sketches
+
+The 7.5-inch monochrome e-Paper panel: 800x480, UC8179 controller, 24-pin FPC (Good Display `GDEY075T7`). Same Seeed driver board, same six pins (`RST D0`, `CS D1`, `BUSY D2`, `DC D3`, `SCK D8`, `MOSI D10`).
+
+**The unit on hand is not Good Display glass.** It is Seeed Studio SKU 104990861 (arrived 2026-12-03): a SeekInk/HINK module, spec `T075A04` rev A0, drawing `HINK-T075A04-A0`, sticker `HT075A04**`, UC8179. It is treated as an alias of `GDEY075T7` (epd-db does the same): same controller, raster, 170.2 x 111.2 mm outline and 163.2 x 97.92 mm active area; thickness differs (1.1 mm against 1.25 mm). Seeed's PCN20251218-004 adds an FFC extension cable and connector adapter, with no electrical or firmware change. The HINK spec gives no init sequence and no refresh times.
+
+Five driver paths:
+
+- `good_display/GDEY075T7/`: Good Display's ESP32 sample (`A32-GDEY075T7-FP4G-20241217`): full, fast, 4-gray and a partial refresh clock. The product page's "Arduino" sample (`A-GDEY075T7-210525`) is older and only shows one image, so it was not used. Commands, data, delays and bitmaps are the vendor's. Changes: XIAO pins, 4 MHz SPI (vendor 10 MHz), 40 s BUSY timeout, Serial messages, `EPD_USE_180_ROTATION` (`EPD_Init_180()`), and one bug fix: the vendor's second loop in `EPD_WhiteScreen_ALL_4G()` runs to `48000*2` and reads 96,000 bytes past the image.
+- `GxEPD2/GDEY075T7/Demo/`: stock `GxEPD2_750_GDEY075T7`, the standard six-screen suite (same layout as the 800x480 `GDEQ0426T82` demo), one 48,000-byte buffer.
+- `Adafruit_EPD/XIAO_GDEY075T7/`: stock `ThinkInk_750_Mono_AAAMFGN`, a banner/typography screen and a geometry screen, each with a one-pixel border. Two 48,000-byte buffers. The library's UC8179 `busy_wait()` has no timeout.
+- `Waveshare_7in5_V2/`: Waveshare's `epd7in5_V2` from the `Arduino_R4` folder of `E-Paper_code.zip` (V3.0, 2023-12-18; Waveshare sells the same raster and outline). It uses the factory OTP waveform. Changes: `DEV_Config.h/.cpp`, 40 s BUSY timeout, `ImageData` reduced to the one bitmap used.
+- `Seeed_GFX2/XIAO_GDEY075T7/`: [Seeed_GFX2](https://github.com/Seeed-Studio/Seeed_GFX2) (commit `9823dae`, cloned into the sketchbook `libraries` folder) with `Board_XIAO_ePaper_Driver` and `Config_Seeed_ePaper_7inch5_BW_UC8179`. Do not use the library's `Board_XIAO_ePaper_Breakout` here: it expects BUSY on D5. `refresh()` puts the panel to sleep itself.
+
+Hardware and controller specifics:
+- **BUSY is active LOW** on UC8179 (0 = busy, 1 = ready). The text of the T075A04 spec says the opposite ("When Busy is High"), although it names the pin `BUSY_N`; all five drivers wait for HIGH = ready.
+- **Pixel packing**: 1 bit per pixel, 100 bytes/row, 480 rows, 48,000 bytes. In the Good Display and Waveshare drivers `0x13` holds the new image with 1 = black.
+- **Whose waveform**: the Good Display, GxEPD2 full update, Adafruit_EPD and Waveshare paths use the waveform in the panel's OTP. Seeed_GFX2 does not: for 800x480 UC8179 its `refresh()` loads host LUTs, drive voltages and VCOM `0x16`. Waveshare's older `Arduino/epd7in5_V2` folder also loads host LUTs and VCOM, and is not used.
+- **Refresh timing**: Good Display quotes full ~3s, fast ~1.5s, partial ~0.3s. The only figure measured on this unit is from GxEPD2's diagnostics: its full update takes ~1.58s (power on ~0.13s, power off ~0.04s).
+- **Orientation**: all sketches default to native landscape 800x480 (`DEMO_ROTATION 0`, `EPD_ROTATION 0`). The Seeed_GFX2 and GxEPD2 sketches were seen upright on camera with the FPC at the bottom.
+- **Layout**: the GxEPD2 demo's screens differ slightly from `GDEQ0426T82`'s. That template clipped the splash title, ran the typography screen past row 480, and overshot the "Dithered Frame" box, dot matrix and hatch bar on this panel.
+- **Verified on hardware** on 2026-12-04, by eye: all five sketches were flashed on the Seeed unit (built with `SiliconLabs:silabs` 5.0.0), and BUSY behaved as active low.

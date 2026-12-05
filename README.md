@@ -4,7 +4,7 @@
 
 Arduino sketches and display drivers for the Seeed Studio XIAO MG24 (Sense), powered by the Silicon Labs EFR32MG24 microcontroller (ARM Cortex-M33, 2.4 GHz multi-protocol radio for BLE 5.4, Matter, and Thread).
 
-This repository contains standalone test sketches, protocol examples, and e-paper display drivers targeting the Seeed Studio ePaper Driver Board for XIAO v2 (24-pin FPC) and Good Display DESPI-C102 (30-pin FPC) across multiple display controllers (SSD1680, UC8253, JD79660, IST7163, UC8151D, SSD2681, JD79676A, SSD1685, UC8175).
+This repository contains standalone test sketches, protocol examples, and e-paper display drivers targeting the Seeed Studio ePaper Driver Board for XIAO v2 (24-pin FPC) and Good Display DESPI-C102 (30-pin FPC) across multiple display controllers (SSD1680, UC8253, JD79660, IST7163, UC8151D, SSD2681, JD79676A, SSD1685, UC8175, UC8179).
 
 ## Hardware Setup
 
@@ -37,6 +37,7 @@ Hardware SPI uses fixed variant pins (D8 for SCK, D10 for MOSI). Serial communic
   - GxEPD2 (version 1.6.9)
   - Adafruit_GFX
   - Adafruit_EPD
+  - Seeed_GFX2 (only for `Seeed_GFX2/`; clone <https://github.com/Seeed-Studio/Seeed_GFX2>)
 
 ### Protocol Stack Selection
 
@@ -80,6 +81,8 @@ Standardized 6-page demonstration suites (splash, palette, typography, geometry,
 - `GxEPD2/GDEY029F52/Demo/`: 2.9 inch 4-color Red/Yellow/Black/White (296x128, JD79661) with custom in-sketch panel driver class (no stock GxEPD2 class exists). Standard 6-page demo suite.
 - `GxEPD2/GDEY0213B74/Demo/`: 2.13 inch Black and White (250x122, SSD1680Z8). Standard 6-page demo suite using stock `GxEPD2_213_GDEY0213B74` (the existing `GxEPD2/GDEM0213B74/Demo/` uses the separate GDEM class).
 
+- `GxEPD2/GDEY075T7/Demo/`: 7.5 inch Black and White (800x480, UC8179). Standard 6-page demo suite using stock `GxEPD2_750_GDEY075T7`.
+
 ### 3. Adafruit_EPD Driver Implementations (`Adafruit_EPD/`)
 
 - `Adafruit_EPD/XIAO_Waveshare_3in52/`: Waveshare 3.52 inch tricolor (240x360, UC8253) with an in-sketch panel class and custom timing initialization.
@@ -97,6 +100,8 @@ Standardized 6-page demonstration suites (splash, palette, typography, geometry,
 - `Adafruit_EPD/XIAO_GDEY0213B74/`: Good Display GDEY0213B74 2.13 inch Black and White (250x122, SSD1680Z8) using stock `ThinkInk_213_Mono_GDEY0213B74` (RAM column offset 0).
 - `Adafruit_EPD/XIAO_GDEQ0426T82_MacPaint/`: Evaluation sketch running the identical MacPaint handwriting animation using `ThinkInk_426_Grayscale4_GDEQ`. Clean solid strokes, but runs at ~1.5s per dot because `Adafruit_SSD1677` lacks windowed SPI transmission and retransmits the full 48 KB buffer twice over SPI per point.
 
+- `Adafruit_EPD/XIAO_GDEY075T7/`: Good Display GDEY075T7 7.5 inch Black and White (800x480, UC8179) using stock `ThinkInk_750_Mono_AAAMFGN`.
+
 ### 4. Waveshare Vendored Drivers (`Waveshare_*/`)
 
 Self-contained C drivers adapted from Waveshare reference implementations:
@@ -109,6 +114,8 @@ Self-contained C drivers adapted from Waveshare reference implementations:
 - `Waveshare_2in9g/`: 2.9 inch 4-color driver (JD79661, 296x128) with 40-second busy timeout guard and 2-bit-per-pixel buffer handling (9,472 bytes total). Waveshare's current 2.9" (G), same glass as Good Display GDEY029F52.
 - `Waveshare_2in13_V4/`: 2.13 inch black/white driver (SSD1680Z8, 250x122) from Waveshare's `epd2in13_V4` Arduino demo, with 40-second busy timeout guard and a once-only SPI start. Runs on both the GDEM0213B74 and the GDEY0213B74.
 - `Waveshare_4in2/`: 4.2 inch monochrome driver (SSD1683) based on Waveshare `epd4in2_V2`, with 40-second busy timeout guard, 2-gray bitmap, partial refresh with `Paint`, and 4-gray display modes.
+
+- `Waveshare_7in5_V2/`: 7.5 inch black/white driver (UC8179, 800x480) from Waveshare's current `Arduino_R4` `epd7in5_V2` demo, using the panel's factory waveform, with a 40-second busy timeout guard.
 
 ### 5. Good Display Official Samples (`good_display/`)
 
@@ -133,6 +140,12 @@ Low-level vendor examples demonstrating specific controller waveform modes:
 - `good_display/GDEM0213B74/`: 2.13 inch monochrome sample (250x122, SSD1680Z8) testing fast refresh (~1.5s) and a partial refresh clock. Single `.ino` plus `Ap_29demo.h`, as the vendor ships it.
 - `good_display/GDEY0213B74/`: 2.13 inch monochrome sample (250x122, SSD1680Z8) testing full refresh (~3s), fast refresh 1 (~1.5s) and 2 (~1s), and a partial refresh clock.
 
+- `good_display/GDEY075T7/`: 7.5 inch monochrome sample (800x480, UC8179) testing full, fast, 4-gray and a partial refresh clock, from Good Display's `A32-GDEY075T7-FP4G-20241217`.
+
+### 6. Seeed_GFX2 (`Seeed_GFX2/`)
+
+- `Seeed_GFX2/XIAO_GDEY075T7/`: 7.5 inch monochrome (800x480, UC8179) with Seeed's graphics library and its XIAO ePaper Driver Board config. Unlike the other paths, it loads its own waveform and VCOM instead of the panel's factory ones.
+
 ## Build and Flash Examples
 
 Compile a standard display demo:
@@ -155,6 +168,8 @@ arduino-cli compile -b SiliconLabs:silabs:xiao_mg24:protocol_stack=none GxEPD2/G
 arduino-cli compile -b SiliconLabs:silabs:xiao_mg24:protocol_stack=none Adafruit_EPD/XIAO_GDEY029F52
 arduino-cli compile -b SiliconLabs:silabs:xiao_mg24:protocol_stack=none Waveshare_2in9g
 arduino-cli compile -b SiliconLabs:silabs:xiao_mg24:protocol_stack=none Waveshare_4in2
+arduino-cli compile -b SiliconLabs:silabs:xiao_mg24:protocol_stack=none GxEPD2/GDEY075T7/Demo
+arduino-cli compile -b SiliconLabs:silabs:xiao_mg24:protocol_stack=none Seeed_GFX2/XIAO_GDEY075T7
 ```
 
 Compile the BLE scanner:
@@ -183,7 +198,7 @@ arduino-cli monitor -p /dev/cu.usbmodemXXXX -c baudrate=115200
 
 ## Hardware and Controller Notes
 
-- BUSY Pin Polarity: The SSD1680 (including the SSD1680Z8), SSD1683, SSD1685, and SSD1677 controllers assert BUSY high when updating (1 = busy, 0 = idle). The UC8253, JD79660, JD79661, IST7163, UC8151D, SSD2681, JD79676A, and UC8175 controllers assert BUSY low (0 = busy, 1 = idle).
+- BUSY Pin Polarity: The SSD1680 (including the SSD1680Z8), SSD1683, SSD1685, and SSD1677 controllers assert BUSY high when updating (1 = busy, 0 = idle). The UC8253, JD79660, JD79661, IST7163, UC8151D, SSD2681, JD79676A, UC8175, and UC8179 controllers assert BUSY low (0 = busy, 1 = idle).
 - Panel Orientation: 2.66 inch panels (SSD1680) have the FPC connector positioned so that standard coordinate zero sits at the opposite corner. Each driver applies a 180-degree rotation fix (`DEMO_ROTATION 3` in GxEPD2, `setRotation(2)` in Adafruit_EPD, `EPD_INIT_180` in Good Display, and raster reversal in Waveshare C drivers).
 - 4.2" GDEY042T81 / Waveshare 4.2" V2 (SSD1683): Resolution is 400x300 monochrome (50 bytes per row across 300 rows = 15,000 bytes total). BUSY is active high (1 = busy, 0 = idle). Supports full refresh (~2s), fast refresh (1.0s to 1.5s), and partial refresh without full-screen flicker. Supported across all four driver families: stock GxEPD2 (`GxEPD2_420_GDEY042T81`), stock Adafruit_EPD (`ThinkInk_420_Grayscale4_MFGN`), Good Display vendor sample, and Waveshare `epd4in2_V2`.
 - 2.9" GDEY029F52 (JD79661): Resolution is 296x128 with 4 native colors (Black, White, Yellow, Red) at 2 bits per pixel (128x296 native raster, 32 bytes per row across 296 rows = 9,472 bytes total). Full refresh takes ~16s and fast refresh ~11s. Not the same panel as GDEY029F51H (168x384, JD79667): read the R70H revision register (`70H`) to tell them apart, `03 02 01` for JD79661AA and `05 02 01` for JD79667AA (a Good Display unit reads with the top bit set, e.g. `83 02 01`). GxEPD2 and Adafruit_EPD have no stock class, so both live in-sketch. Waveshare's current 2.9" (G) is the same 296x128 panel (epd-db still lists the older 168x384 F51H under that name), covered by `Waveshare_2in9g/`.
@@ -194,5 +209,6 @@ arduino-cli monitor -p /dev/cu.usbmodemXXXX -c baudrate=115200
 - 2.13" GDEY0213F52 (JD79676A): Resolution is 250x122 (128x250 native RAM, 122 visible) with 4 native colors (Black, White, Yellow, Red) at 2 bits per pixel (32 bytes per row, 8,000 bytes total). Full refresh takes ~11s. Supported across Good Display vendor code, in-sketch GxEPD2 panel driver (`GxEPD2_213c_GDEY0213F52`) with `<GxEPD2_4C.h>`, and an in-sketch Adafruit_EPD subclass (`ThinkInk_213_Quadcolor_GDEY0213F52`) deriving from `Adafruit_JD79661`. Stock GxEPD2 has no F52 class. The GxEPD2 class needs a 40 s BUSY timeout because a refresh takes ~11s. Verified on hardware with `DEMO_ROTATION 1`.
 - 2.66" GDEY0266T90H (SSD1685): Resolution is 360x184 (184x360 native RAM, 23 bytes per row, 8,280 bytes total), black/white, 1 bit per pixel. Full refresh ~2s, fast ~1-1.5s, partial ~0.4s. Supported across Good Display vendor code, in-sketch GxEPD2 panel driver (`GxEPD2_266_GDEY0266T90H`) with `<GxEPD2_BW.h>`, and an in-sketch Adafruit_EPD subclass (`ThinkInk_266_Mono_GDEY0266T90H`) deriving from `Adafruit_SSD1680`. Stock GxEPD2 and Adafruit_EPD have no GDEY0266T90H support. Orientation differs from the 152x296 2.66" panels: GxEPD2 uses `DEMO_ROTATION 1` and Adafruit_EPD `setRotation(2)` (both checked on hardware). `GxEPD2_266_GDEY0266T90H` uses data entry `0x03`, not Good Display's `0x01`, and the `0x21` source resolution must be `01` (184), not the power-on `00` (200), or a noise strip appears.
 - 1.02" GDEW0102I4FC (UC8175): Resolution is 80x128 monochrome (10 bytes per gate row across 128 gates = 1,280 bytes total). BUSY is active low (0 = busy, 1 = ready/idle). In Adafruit_EPD, the class must be constructed with long axis first `(128, 80)` so `Adafruit_EPD` sets 10 bytes per scanline (80 / 8 = 10) instead of 16, combined with `setRotation(1)` for portrait orientation. The driver overrides `busy_wait()` to poll the hardware BUSY pin directly without sending SPI status commands during refresh.
+- 7.5" GDEY075T7 (UC8179): 800x480 black/white, 48,000-byte buffer, BUSY active low. The unit used is Seeed 104990861, a SeekInk/HINK `T075A04` module (`HINK-T075A04-A0`), treated as an alias. Good Display quotes full ~3s, fast ~1.5s, partial ~0.3s; GxEPD2's full update measured ~1.58s on this unit. All five sketches were verified on hardware on 2026-12-04.
 - SPI Mutex Guard: In the Silicon Labs Arduino core, `SilabsSPI::beginTransaction()` acquires a FreeRTOS mutex. Re-calling `beginTransaction()` without `endTransaction()` can halt execution.
 - Tricolor Refresh Times: Full refresh on tricolor panels takes roughly 20 seconds because of the physical electrophoretic requirements of red pigment particles. Fast and partial updates on tricolor panels still require full-screen cycling.
