@@ -147,6 +147,7 @@ Low-level vendor examples demonstrating specific controller waveform modes:
 ### 6. Seeed_GFX2 (`Seeed_GFX2/`)
 
 - `Seeed_GFX2/XIAO_GDEY075T7/`: 7.5 inch monochrome (800x480, UC8179) with Seeed's graphics library and its XIAO ePaper Driver Board config. Unlike the other paths, it loads its own waveform and VCOM instead of the panel's factory ones.
+- `LVGL/XIAO_GDEY075T7/`: LVGL 9 port of the GxEPD2 GDEY075T7 demo (same six screens) on the 7.5 inch panel (UC8179). LVGL has no e-paper driver, so the sketch has its own flush callback on top of stock `GxEPD2_750_GDEY075T7`, and dither/stripe/checker/hatch patterns are 1-bit tiled images. Needs the sketch-local `lv_conf.h` (see the sketch header for the build flags). Verified on hardware on 2026-12-05, by eye (all six screens).
 - `Seeed_GFX2/XIAO_GDEY029F51H/`: 2.9 inch 4-color (168x384 native, 384x168 landscape, JD79667) using stock `Driver_JD79667`, `Board_XIAO_ePaper_Driver`, and an in-sketch 168x384 `BWRY` panel config struct (the library's dynamic resolution token emits `TRES 168x384` without modifying `Seeed_GFX2`).
 
 ## Build and Flash Examples

@@ -45,6 +45,7 @@ radio stack is compiled into the core, not linked from the sketch:
 | `good_display/GDEM0213B74/`, `good_display/GDEY0213B74/`, `Adafruit_EPD/XIAO_GDEM0213B74/`, `Adafruit_EPD/XIAO_GDEY0213B74/`, `GxEPD2/GDEY0213B74/Demo/`, `Waveshare_2in13_V4/` | `protocol_stack=none` |
 | `GxEPD2/GDEQ0426T82/MacPaint/`, `Adafruit_EPD/XIAO_GDEQ0426T82_MacPaint/`, `good_display/GDEQ0426T82_MacPaint/` | `protocol_stack=none` |
 | `good_display/GDEY075T7/`, `GxEPD2/GDEY075T7/Demo/`, `Adafruit_EPD/XIAO_GDEY075T7/`, `Waveshare_7in5_V2/`, `Seeed_GFX2/XIAO_GDEY075T7/` | `protocol_stack=none` |
+| `LVGL/XIAO_GDEY075T7/` | `protocol_stack=none`, plus `compiler.c.extra_flags` / `compiler.cpp.extra_flags` = `-DLV_CONF_INCLUDE_SIMPLE -I<sketch dir>` (never override `build.extra_flags`) |
 
 ```sh
 # from repository root
@@ -513,3 +514,17 @@ Hardware and controller specifics:
 - **Orientation**: all sketches default to native landscape 800x480 (`DEMO_ROTATION 0`, `EPD_ROTATION 0`). The Seeed_GFX2 and GxEPD2 sketches were seen upright on camera with the FPC at the bottom.
 - **Layout**: the GxEPD2 demo's screens differ slightly from `GDEQ0426T82`'s. That template clipped the splash title, ran the typography screen past row 480, and overshot the "Dithered Frame" box, dot matrix and hatch bar on this panel.
 - **Verified on hardware** on 2026-12-04, by eye: all five sketches were flashed on the Seeed unit (built with `SiliconLabs:silabs` 5.0.0), and BUSY behaved as active low.
+
+## LVGL on the 7.5" GDEY075T7
+
+`LVGL/XIAO_GDEY075T7/` is the LVGL 9.6 port of `GxEPD2/GDEY075T7/Demo/`: the same six screens, each held `PAGE_HOLD_MS` after its refresh, then `hibernate()`. It uses the I1 colour format, DIRECT render mode and one 48,008-byte buffer. LVGL has no e-paper driver, so the flush callback calls the stock `GxEPD2_750_GDEY075T7` low-level API (`writeImage*` + `refresh`); every screen change forces a full refresh, and dirty areas are rounded to 8 px in x.
+
+Differences from the GxEPD2 demo: fonts are Montserrat 14/18/24/32 and unscii-16 (no FreeSans/FreeMono); LVGL has no dithered fill, so dither, stripe, checker, dot and hatch patterns are tiny 1-bit tile images used as tiled backgrounds; triangles are drawn from a `LV_EVENT_DRAW_MAIN` callback.
+
+Gotchas:
+- The shared sketchbook `lv_conf.h` enables `LV_USE_TFT_ESPI`, which does not compile on this core, so the sketch carries its own `lv_conf.h` (default theme off, 96 KB LVGL heap, Montserrat 18/24/32 and unscii-16 on).
+- Overriding `build.extra_flags` drops the core's part-number defines (`em_device.h: PART NUMBER undefined`); use `compiler.c.extra_flags` and `compiler.cpp.extra_flags`.
+- Types (`Tile`, `Screen`) must sit above the first function, or the Arduino prototype generator emits prototypes that reference them before they exist.
+- `-P commander` upload failed here with "Could not determine the JLink serial number"; the default openocd upload worked.
+
+Compile: 395 KB flash, 168 KB RAM. Verified on hardware on 2026-12-05, by eye: all six screens render correctly on the Seeed unit. Thin or regular-weight white text on black was unreadable on the panel (e.g. "% RH" on the inverted cards), so white labels are faux-bolded (`bold_cb` draws them three more times at +1 px offsets) and card units are Montserrat 24. A fixed speck seen at the same spot on several screens is sticker glue on the glass, not a software fault. The code block on the typography screen (unscii-16, white on black) is legible but dense and was not inspected close up. The ESP-IDF drivers `cleishm/idfxx` (`idfxx_epaper_uc8179`) and `crosser/esp-lcd-panel-uc8179` do not build under Arduino and were used only as references.
